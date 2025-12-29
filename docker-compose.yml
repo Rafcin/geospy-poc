@@ -1,0 +1,28 @@
+services:
+  geospy:
+    build: .
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./image_data:/app/image_data
+      - ./models:/app/models
+      - ./vectors:/app/vectors
+      - ./logs:/app/logs
+    environment:
+      - PYTHONPATH=/app/src:/app
+      - HF_HOME=/app/models
+      - TRANSFORMERS_CACHE=/app/models
+      - DEV_MODE=${DEV_MODE:-false}
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 2G
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 60s
+      timeout: 30s
+      retries: 5
+      start_period: 180s
+    restart: unless-stopped

@@ -1,0 +1,28 @@
+services:
+  geospy:
+    build: .
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./image_data:/app/image_data
+      - ./models:/app/models
+      - ./vectors:/app/vectors
+      - ./logs:/app/logs
+    environment:
+      - PYTHONPATH=/app/src:/app
+      - HF_HOME=/app/models
+      - TRANSFORMERS_CACHE=/app/models
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 1G
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    command: ["uvicorn", "src.geospy.main_dev:app", "--host", "0.0.0.0", "--port", "8000"]
